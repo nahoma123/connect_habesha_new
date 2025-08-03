@@ -4627,6 +4627,7 @@ if(!function_exists('osc_count_countries')) {
 }
 
 // RETURN DISTANCE BETWEEN 2 COORDINATES IN KM
+// RETURN DISTANCE BETWEEN 2 COORDINATES IN KM
 function epsCalcCordDistance($latitudeFrom, $longitudeFrom, $latitudeTo, $longitudeTo, $earthRadius = 6371){
   // convert from degrees to radians
   $latFrom = deg2rad($latitudeFrom);
@@ -4637,9 +4638,45 @@ function epsCalcCordDistance($latitudeFrom, $longitudeFrom, $latitudeTo, $longit
   $latDelta = $latTo - $latFrom;
   $lonDelta = $lonTo - $lonFrom;
 
-  $angle = 2 * asin(sqrt(pow(sin($latDelta / 2), 2) + cos($latFrom) * cos($latTo) * pow(sin($lonDelta / 2), 2)));
+  $angle = 2 * asin(sqrt(pow(sin($latDelta / 2), 2) + 
+                         cos($latFrom) * cos($latTo) * 
+                         pow(sin($lonDelta / 2), 2)));
+
   $dist = (float)($angle * $earthRadius);
-  
   return number_format($dist, 2);
 }
-?>
+
+// ✅ Step 1: Log final values after all plugins/hooks
+osc_add_hook('user_register_completed', function($user) {
+  error_log('FINAL PHONE SAVED: ' . $user['s_phone_mobile']);
+  error_log('FINAL EMAIL SAVED: ' . $user['s_email']);
+});
+
+// 🚨 GLOBAL PROTECTION: Block invalid default-only phone before plugins
+osc_add_hook('pre_user_register', function (&$aUser) {
+  if (isset($aUser['s_phone_mobile'])) {
+    $rawPhone = trim($aUser['s_phone_mobile']);
+    
+    if ($rawPhone === '+251' || $rawPhone === '+251 ') {
+      error_log('🚨 Blocked default-only phone before save: ' . $rawPhone);
+      $aUser['s_phone_mobile'] = '';
+    }
+  }
+});
+
+// 🔒 Absolute override — skip duplicate phone check in email mode
+osc_add_filter('pre_user_post', function($user) {
+  $method = Params::getParam('s_method');
+
+  if ($method === '2') {
+    // Email registration: remove phone field to bypass phone plugin validation
+    if (isset($user['s_phone_mobile'])) {
+      error_log('🔒 Filter: clearing phone in email mode to skip phone plugin check.');
+      $user['s_phone_mobile'] = '';
+    }
+  }
+
+  return $user;
+});
+
+

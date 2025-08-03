@@ -387,61 +387,88 @@ function sms_js() {
   //if(sms_param('verification_identifier') <> '') {
     if(((osc_is_web_user_logged_in() && $location == 'user' || osc_is_register_page() || osc_is_login_page()) && sms_param('verification_account') == 1) || ((osc_is_publish_page() || osc_is_edit_page()) && sms_param('verification_listing') == 1) || ($location == 'sms' && $section == 'item-verify' && sms_param('verification_listing') == 1) || $location == 'login' && $section == 'recover' || ($location == 'sms' && $section == 'user-verify' && sms_param('verification_account') == 1)) { 
     ?>
-    <script>
-      $(document).ready(function() {
-        $('<?php echo sms_js_selector(); ?>').intlTelInput({
-          <?php if(sms_param('verification_countries') <> '') { ?>preferredCountries: [<?php echo '"' . implode('","', array_filter(array_map('trim', explode(',', sms_param('verification_countries'))))) . '"'; ?>], <?php } ?>
-          utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/13.0.4/js/utils.js",
-          initialCountry: '<?php echo (sms_param('initial_country') <> '' ? sms_param('initial_country') : 'auto'); ?>',
-          <?php if(sms_param('only_country') <> '') { ?>onlyCountries: ["<?php echo implode('", "', array_filter(explode(',', sms_param('only_country')))); ?>"],<?php } ?>
-          <?php if(@count(array_filter(explode(',', sms_param('only_country')))) == 1) { ?>allowDropdown: false,<?php } ?>
-          autoFormat: true,
-          nationalMode: false,
-          excludeCountries: ['us'], 
-          <?php if(sms_param('geo_ip_lookup') == 1) { ?>
-          geoIpLookup: function(success, failure) {
-            $.get("https://ipinfo.io", function() {}, "jsonp").always(function(resp) {
-              var countryCode = (resp && resp.country) ? resp.country : "";
-              success(countryCode);
-            });
-          }
-          <?php } ?>
-        });
+    <?php // inside your sms_js() function, replace the existing on(…) handler with this:
+?>
+<?php // in sms_js(), replace the old handler with this block ?>
+<script>
+  $(document).ready(function() {
+    var selector = '<?php echo sms_js_selector(); ?>',
+        $phone   = $(selector);
+
+    // 1) init the plugin as before
+    $phone.intlTelInput({
+      preferredCountries: [<?php echo '"' . implode('","', array_filter(array_map('trim', explode(',', sms_param('verification_countries'))))) . '"'; ?>],
+      utilsScript: "https://cdnjs.cloudflare.com/ajax/libs/intl-tel-input/13.0.4/js/utils.js",
+      initialCountry: '<?php echo (sms_param('initial_country') ?: 'auto'); ?>',
+      <?php if(sms_param('only_country') <> '') { ?>
+      onlyCountries: ["<?php echo implode('", "', array_filter(explode(',', sms_param('only_country')))); ?>"],
+      <?php } ?>
+      autoFormat: true,
+      nationalMode: false
+    });
+
+    // 2) make sure each input has its <em class="sms-validation"> for messages
+    $('.intl-tel-input').each(function() {
+      if (!$(this).find('em.sms-validation').length) {
+        $(this).append('<em class="sms-validation"></em>');
+      }
+    });
+
+    var errorMap = [
+      "Invalid number",       // 0
+      "Invalid country code", // 1
+      "Too short",            // 2
+      "Too long",             // 3
+      "Invalid number"        // 4 (never actually used by getValidationError)
+    ];
+
+    // 3) the unified handler
+    $phone.on('change keyup load', function() {
+      var val         = $phone.val().trim(),
+          fullNumber  = $phone.intlTelInput('getNumber'),            // "+2517xxxxxxxx"
+          countryData = $phone.intlTelInput('getSelectedCountryData'),
+          errorCode   = $phone.intlTelInput('getValidationError'),
+          $container  = $phone.closest('.intl-tel-input'),
+          $msg        = $container.find('em.sms-validation');
+
+      // no input → clear state
+      if (!val) {
+        $phone.removeClass('error valid');
+        $msg.hide().text('');
+        return;
+      }
+
+      // special-case: exactly +2517 + 8 more digits
+      if (countryData.dialCode === '251' && /^\+2517\d{8}$/.test(fullNumber)) {
+        if (errorCode === 2 || errorCode === 3) {
+          // wrong length → show "Too short" or "Too long"
+          $phone.removeClass('valid').addClass('error');
+          $msg.show().text(errorMap[errorCode]);
+        } else {
+          // perfectly valid 7-series → always valid
+          $phone.removeClass('error').addClass('valid');
+          $msg.hide().text('');
+        }
+        return;
+      }
+
+      // all other cases → default lib behavior
+      if ($phone.intlTelInput('isValidNumber')) {
+        $phone.removeClass('error').addClass('valid');
+        $msg.hide().text('');
+      } else {
+        $phone.removeClass('valid').addClass('error');
+        if (errorCode >= 0 && errorCode < errorMap.length) {
+          $msg.show().text(errorMap[errorCode]);
+        }
+      }
+    });
+
+    $phone.prop('required', true);
+  });
+</script>
 
 
-        var errorMap = [ "Invalid number", "Invalid country code", "Too short", "Too long", "Invalid number"];
-
-
-        $('body').on('change keyup load', $('<?php echo sms_js_selector(); ?>'), function() {
-          $('<?php echo sms_js_selector(); ?>').removeClass("error"); 
-          $('.sms-validation').hide(0).text('');
-
-          $('.intl-tel-input').each(function() {
-            if(!$(this).find('.sms-validation').length) {
-              $(this).append('<em class="sms-validation"></em>');
-            } 
-          });
-
-
-          if ($('<?php echo sms_js_selector(); ?>').val()) {
-            if ($('<?php echo sms_js_selector(); ?>').intlTelInput('isValidNumber')) {
-              $('<?php echo sms_js_selector(); ?>').removeClass("error").addClass('valid');
-              $('.sms-validation').hide(0).text('');
-
-            } else {
-              $('<?php echo sms_js_selector(); ?>').addClass('error').removeClass('valid');
-              var errorCode = $('<?php echo sms_js_selector(); ?>').intlTelInput('getValidationError');
-
-              if(errorCode != -99) {
-                $('.sms-validation').show(0).text(errorMap[errorCode]);
-              }
-            }
-          }
-        });
-
-        $('<?php echo sms_js_selector(); ?>').prop('required', true);
-      });
-    </script>
 
     <?php
     }

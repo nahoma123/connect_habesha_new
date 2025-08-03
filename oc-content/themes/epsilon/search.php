@@ -129,52 +129,12 @@
         </div>
 
 
-        <!-- CONDITION --> 
-        <?php if($search_cat_id <= 0 || @!in_array($search_cat_id, $exclude_tr_con)) { ?>
-          <div class="row condition">
-            <label for=""><?php _e('Condition', 'epsilon'); ?></label>
-            <div class="input-box"><?php echo eps_simple_condition(); ?></div>
-          </div>
-        <?php } ?>
+        
 
 
-        <!-- PRICE -->
-        <?php if(eps_check_category_price($search_cat_id)) { ?>
-          <div class="row price">
-            <label for="sPriceMin"><?php _e('Price range', 'epsilon'); ?> (<?php echo $def_cur; ?>)</label>
+        
 
-            <div class="line input-box">
-              <input type="number" class="priceMin" name="sPriceMin" id="sPriceMin" value="<?php echo osc_esc_html(Params::getParam('sPriceMin')); ?>" size="6" maxlength="6" placeholder="<?php echo osc_esc_js(__('Min', 'epsilon')); ?>"/>
-              <span class="delim"></span>
-              <input type="number" class="priceMax" name="sPriceMax" id="sPriceMax" value="<?php echo osc_esc_html(Params::getParam('sPriceMax')); ?>" size="6" maxlength="6" placeholder="<?php echo osc_esc_js(__('Max', 'epsilon')); ?>"/>
-            </div>
-            
-            <div class="row check-only checkboxes">
-              <div class="input-box-check">
-                <input type="checkbox" name="bPriceCheckWithSeller" id="bPriceCheckWithSeller" value="1" <?php echo ($price_selected == 'CHECK' ? 'checked="checked"' : ''); ?> />
-                <label for="bPriceCheckWithSeller" class="only-check-label"><?php _e('Check with seller', 'epsilon'); ?></label>
-              </div>
-            </div>
-            
-            <div class="row free-only checkboxes">
-              <div class="input-box-check">
-                <input type="checkbox" name="bPriceFree" id="bPriceFree" value="1" <?php echo ($price_selected == 'FREE' ? 'checked="checked"' : ''); ?> />
-                <label for="bPriceFree" class="only-free-label"><?php _e('Free', 'epsilon'); ?></label>
-              </div>
-            </div>
-          </div>
-        <?php } ?>
-
-        <?php // ***** START: ADDED AGE FILTER ***** ?>
-<div class="row age-filter">
-  <label for="sAgeMin"><?php _e('Age range (years)', 'your_theme_domain'); ?></label> <?php // Replace 'your_theme_domain' if needed ?>
-  <div class="line input-box">
-    <input type="number" class="ageMin" name="sAgeMin" id="sAgeMin" value="<?php echo osc_esc_html(Params::getParam('sAgeMin')); ?>" min="0" step="1" placeholder="<?php echo osc_esc_js(__('Min', 'your_theme_domain')); ?>"/>
-    <span class="delim"></span>
-    <input type="number" class="ageMax" name="sAgeMax" id="sAgeMax" value="<?php echo osc_esc_html(Params::getParam('sAgeMax')); ?>" min="0" step="1" placeholder="<?php echo osc_esc_js(__('Max', 'your_theme_domain')); ?>"/>
-  </div>
-</div>
-<?php // ***** END: ADDED AGE FILTER ***** ?>
+        
 
 
         <!-- PERIOD--> 

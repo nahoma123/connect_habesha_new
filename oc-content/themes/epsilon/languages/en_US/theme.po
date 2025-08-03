@@ -6,7 +6,7 @@ msgstr ""
 "Language-Team: Osclass Core\n"
 "Last-Translator: Administrator <admin@connecthabesha.com>\n"
 "MIME-Version: 1.0\n"
-"PO-Revision-Date: 2025-03-09 19:04:34\n"
+"PO-Revision-Date: 2025-06-21 06:51:21\n"
 "POT-Creation-Date: 2024-04-22 08:04+0200\n"
 "Project-Id-Version: Epsilon Osclass Theme\n"
 "Report-Msgid-Bugs-To: \n"
@@ -3297,7 +3297,7 @@ msgstr ""
 #: user-forgot_password.php:18
 #: user-recover.php:18
 msgid "You already know password? Login to your account"
-msgstr ""
+msgstr "Remember your password? Log in to your account"
 
 #: user-forgot_password.php:27
 #: user-profile.php:232

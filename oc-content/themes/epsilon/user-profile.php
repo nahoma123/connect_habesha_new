@@ -91,7 +91,7 @@ $additionalAccounts = $user['additional_accounts']; // Additional account detail
               </div>
 
               <div class="row" style="margin-top:20px">
-                <label for="phoneMobile"><?php _e("Phone number (you'll receive a four-digit code)", 'epsilon'); ?>
+                <label for="phoneMobile"><?php _e("Phone number", 'epsilon'); ?>
                   <span class="req">*</span></label>
                 <div class="input-box"><?php UserForm::mobile_text(osc_user()); ?></div>
               </div>
@@ -121,7 +121,7 @@ $additionalAccounts = $user['additional_accounts']; // Additional account detail
 
               <!-- Primary Account Name Input -->
               <input type="text" id="accountName" name="primary_accounts" class="account-input"
-               placeholder="Ex:- +251 911002244, @Merry_26"
+               placeholder=""
                 value="<?php echo osc_esc_html($primaryAccounts); ?>"><br/>
 
               <div class="row p1">
@@ -157,7 +157,7 @@ $additionalAccounts = $user['additional_accounts']; // Additional account detail
             <div id="additionalAccountContainer" style="display: block;">
               <!-- Additional Account Name Input -->
               <input type="text" id="additionalAccountName" name="additional_accounts" class="account-input"
-                placeholder="Ex:- +251 911002244, @Merry_26"
+                placeholder=""
                 value="<?php echo osc_esc_html($additionalAccounts); ?>"><br/>
 
               <!-- Communication Method Selection for Additional Account -->

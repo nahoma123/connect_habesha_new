@@ -199,131 +199,85 @@
 
   <?php osc_current_web_theme_path('footer.php'); ?>
 
-  <script type="text/javascript">
-    $(document).ready(function(){
-      $('input[name="email"]')
-        .attr('placeholder', '<?php echo osc_esc_js(__('Phone', 'epsilon')); ?>')
-        .attr('required', true)
-        .attr('pattern', '^\\+251 9[0-9]{8}$')
-        .attr('title', 'Must be +251 9XXXXXXXX');
-      $('input[name="password"]')
-        .attr('placeholder', '<?php echo osc_esc_js(__('Password', 'epsilon')); ?>')
-        .attr('required', true);
-    });
-  </script>
+  
 
-  <script type="text/javascript">
-  document.addEventListener('DOMContentLoaded', function () {
-    const phoneInput = document.querySelector('input[name="email"]'); // "email" field is used for phone login
+  
+<script>
+document.addEventListener('DOMContentLoaded', function () {
+  const phoneInput    = document.querySelector('input[name="email"]');
+  const passwordInput = document.querySelector('input[name="password"]');
+  if (!phoneInput || !passwordInput) return;
 
-    const fixedPrefix = '+251 ';
-
-    if (phoneInput) {
-      // Autofill prefix on focus
-      phoneInput.addEventListener('focus', function () {
-        if (!this.value.startsWith(fixedPrefix)) {
-          this.value = fixedPrefix;
-        }
-      });
-
-      // Prevent deletion inside the fixed prefix
-      phoneInput.addEventListener('keydown', function (e) {
-        const cursorPosition = this.selectionStart;
-
-        // Block backspace/delete within prefix zone
-        if ((e.key === 'Backspace' || e.key === 'Delete') && cursorPosition <= fixedPrefix.length) {
-          e.preventDefault();
-        }
-      });
-
-      // Normalize on input
-      phoneInput.addEventListener('input', function () {
-        validateAndNormalizePhone(this);
-      });
-
-      // Validate on blur
-      phoneInput.addEventListener('blur', function () {
-        validateAndNormalizePhone(this, true); // Final validation on blur
-      });
-
-      // Clean up value before form submission
-      if (phoneInput.form) {
-        phoneInput.form.addEventListener('submit', function () {
-          phoneInput.value = phoneInput.value.replace(/\s/g, ''); // Remove all spaces
-        });
-      }
-
-      function validateAndNormalizePhone(input, isFinalValidation = false) {
-  let value = input.value.trim();
-
-  // Always enforce the fixed prefix
-  if (!value.startsWith(fixedPrefix)) {
-    value = fixedPrefix + value.replace(/^\+?251\s?/, '').replace(/[^\d]/g, '');
+  // --- Placeholder copy (unchanged) ---
+  const pwdLabel = document.querySelector('label[for="password"]');
+  const pwdPlaceholder = passwordInput.getAttribute('placeholder')
+    || (pwdLabel ? pwdLabel.textContent.trim() : '');
+  if (pwdPlaceholder) {
+    passwordInput.setAttribute('placeholder', pwdPlaceholder);
+    phoneInput.setAttribute('placeholder',   pwdPlaceholder);
   }
 
-  // Extract only digits after "+251 "
-  let localNumber = value.replace(fixedPrefix, '').replace(/[^\d]/g, '');
+  // --- Default prefix if nothing else is set ---
+  const defaultPrefix = '+251 ';
 
-  // ← ADD THIS LINE TO TRIM TO 9 DIGITS:
-  localNumber = localNumber.substring(0, 9);
+  // Helper to grab the current "+digits " at the start, if any
+  function currentPrefix() {
+    const m = phoneInput.value.match(/^(\+\d+)\s/);
+    return m ? (m[1] + ' ') : defaultPrefix;
+  }
 
-  if (isFinalValidation) {
-    if (!(localNumber.length === 9 && localNumber.startsWith('9'))) {
-      // Optionally show a validation message here
-      // input.setCustomValidity("Phone must be +251 9XXXXXXXX");
-      // input.reportValidity();
+  // Initialize with default (you can skip this if your selector sets it)
+  if (!phoneInput.value.match(/^\+\d+\s/)) {
+    phoneInput.value = defaultPrefix;
+  }
+
+  // Validation attributes
+  phoneInput.setAttribute('required', true);
+  phoneInput.setAttribute('pattern', '^\\+[0-9]{1,3}\\s[0-9]{4,15}$');
+  phoneInput.setAttribute('title',
+    'Enter a valid international phone number, e.g. +1 5551234567, +44 7911123456, +251 912345678'
+  );
+
+  // Prevent deleting into the prefix
+  phoneInput.addEventListener('keydown', function (e) {
+    const prefix = currentPrefix();
+    if ((e.key === 'Backspace' || e.key === 'Delete')
+        && phoneInput.selectionStart <= prefix.length) {
+      e.preventDefault();
     }
-  }
+  });
 
-  // Always recompose the field as "+251 " + up-to-9 digits
-  input.value = fixedPrefix + localNumber;
+  // Keep caret out of the prefix
+  phoneInput.addEventListener('click', function () {
+    const prefix = currentPrefix();
+    if (phoneInput.selectionStart < prefix.length) {
+      phoneInput.setSelectionRange(prefix.length, prefix.length);
+    }
+  });
+
+  // On blur, if they've nuked the prefix, restore *that* same code (or default)
+  phoneInput.addEventListener('blur', function () {
+    const prefix = currentPrefix();
+    if (!phoneInput.value.startsWith(prefix)) {
+      // strip any leading +digits/spaces, then re‑apply the detected prefix
+      const rest = phoneInput.value.replace(/^\+?\d*\s*/, '');
+      phoneInput.value = prefix + rest;
+    }
+  });
+
+  // On submit, collapse spaces then re‑insert exactly one after the current prefix
+  if (phoneInput.form) {
+  phoneInput.form.addEventListener('submit', function () {
+    // Strip all spaces so the backend sees "+CCXXXXXXXXXX"
+    phoneInput.value = phoneInput.value.replace(/\s+/g, '');
+  });
 }
 
-    }
+});
+</script>
 
-    // Password toggle
-    const togglePassword = document.querySelector('.toggle-pass');
-    const passwordInput = document.querySelector('input[name="password"]');
 
-    if (togglePassword && passwordInput) {
-      togglePassword.addEventListener('click', function (e) {
-        e.preventDefault();
-        const type = passwordInput.getAttribute('type') === 'password' ? 'text' : 'password';
-        passwordInput.setAttribute('type', type);
-        this.querySelector('i').classList.toggle('fa-eye');
-        this.querySelector('i').classList.toggle('fa-eye-slash');
-      });
-    }
 
-    $('input[name="email"]')
-      .attr('placeholder', '<?php echo osc_esc_js(__('Phone', 'epsilon')); ?>')
-      .attr('required', true)
-      .attr('pattern', '^\\+251 9[0-9]{8}$')
-      .attr('title', 'Must be +251 9XXXXXXXX');
-    $('input[name="password"]')
-      .attr('placeholder', '<?php echo osc_esc_js(__('Password', 'epsilon')); ?>')
-      .attr('required', true);
-  });
-  </script>
-
-  <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    const toggle = document.querySelector('.toggle-pass');
-    // Change this selector to match your real input, e.g. by ID:
-    const input = document.querySelector('#password');
-    if (!toggle || !input) return;
-
-    toggle.addEventListener('click', function(e) {
-      e.preventDefault();
-      // Toggle the type
-      input.type = input.type === 'password' ? 'text' : 'password';
-      // Toggle the eye icon classes
-      const icon = this.querySelector('i');
-      icon.classList.toggle('fa-eye');
-      icon.classList.toggle('fa-eye-slash');
-    });
-  });
-  </script>
 
 </body>
 </html>
